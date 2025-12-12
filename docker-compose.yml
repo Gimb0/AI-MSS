@@ -1,0 +1,49 @@
+services:
+  registry_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.registry
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./backend/models.db:/app/models.db
+      - ./backend/onnx-models:/app/../onnx-models # Relative to /app working dir
+    networks:
+      - app-network
+
+  inference_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.inference
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./backend/onnx-models:/app/../onnx-models
+    networks:
+      - app-network
+
+  frontend_service:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    networks:
+      - app-network
+
+  proxy:
+    build:
+      context: ./proxy
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - registry_service
+      - inference_service
+      - frontend_service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

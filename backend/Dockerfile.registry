@@ -1,0 +1,12 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY registry_service.py .
+# Copy database if it exists, or let it be created in volume
+# Ideally we use a volume for persistence
+
+CMD ["fastapi", "run", "registry_service.py", "--port", "8001"]
